@@ -3,17 +3,18 @@ services:
   mnemosyne-shared:
     image: ghcr.io/${GH_USER:-vincent}/mnemosyne-shared:${TAG:-latest}
     restart: unless-stopped
+    user: "${HERMES_UID:-1000}:${HERMES_GID:-1000}"   # must match the uid the Hermes container writes the DB as
     environment:
       MODE: client
       REMOTE: ${REMOTE:?e.g. http://10.10.10.2:8765}
       INTERVAL: "900"
+      DB_PATH: /data/mnemosyne.db
       API_KEY_FILE: /run/secrets/api_key
       SYNC_KEY_FILE: /run/secrets/sync_key
     secrets: [api_key, sync_key]
     volumes:
-      - mnemosyne-shared:/data
-volumes:
-  mnemosyne-shared:
+      # host path of <hermes data volume>/mnemosyne-shared (= /opt/data/mnemosyne-shared inside Hermes)
+      - ${SHARED_DIR:?host path of the Hermes shared-surface dir}:/data
 secrets:
   api_key:  { file: ./secrets/api_key }
   sync_key: { file: ./secrets/sync_key }
