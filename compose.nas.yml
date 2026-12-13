@@ -1,0 +1,19 @@
+# Hub: run on the NAS
+services:
+  mnemosyne-shared:
+    build: .
+    image: ghcr.io/${GH_USER:-vincent}/mnemosyne-shared:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      MODE: server
+      API_KEY_FILE: /run/secrets/api_key
+      BEHIND_TLS_PROXY: "1"   # allow plain HTTP on non-loopback bind (WireGuard/LAN or TLS proxy in front)
+    secrets: [api_key]
+    ports:
+      - "${BIND:-127.0.0.1}:8765:8765"   # set BIND to the NAS LAN/WireGuard IP
+    volumes:
+      - mnemosyne-data:/data
+secrets:
+  api_key: { file: ./secrets/api_key }
+volumes:
+  mnemosyne-data:
